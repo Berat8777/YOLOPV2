@@ -1,33 +1,35 @@
-# YOLOPv2 ile şerit takibi
+# Lane tracking with YOLOPv2
 
-Kamera görüntüsünden şeritleri bulup aracın şerit ortasında kalması için direksiyon açısı hesaplayan Python betiği. Şubat 2024'te, Türkiye ikincisi olduğumuz **TEKNOFEST Robotaksi 2024** yarışması için yazdım.
+🇹🇷 [Türkçe oku](README.tr.md)
 
-## Nasıl çalışıyor?
+A Python script that finds the lanes in a camera image and calculates the steering angle needed to keep the vehicle centered in its lane. I wrote it in February 2024 for the **TEKNOFEST Robotaxi 2024** competition, where our team placed second in Türkiye.
 
-1. Kare, önceden eğitilmiş YOLOPv2 modeline verilir ve şerit maskesi alınır.
-2. Görüntünün alt yarısında sol ve sağ şerit için iki ayrı bölge seçilir.
-3. Her bölgede yeterli şerit pikseli varsa ağırlık merkezi bulunur.
-4. İki şerit de görünüyorsa hedef nokta ikisinin ortasıdır. Tek şerit görünüyorsa sabit bir yanal kaydırma kullanılır.
-5. Hedef noktaya olan açı PID denetleyiciye verilir. Çıktı -1 ile 1 arasında bir direksiyon değerine çevrilir.
+## How it works
 
-## Bana ait olan ve olmayan kısımlar
+1. Each frame goes through a pretrained YOLOPv2 model, which returns a lane mask.
+2. Two separate regions are selected in the lower half of the image, one for the left lane and one for the right.
+3. If a region contains enough lane pixels, its centroid is calculated.
+4. When both lanes are visible, the target point is the midpoint between them. When only one is visible, a fixed lateral offset is used.
+5. The angle to the target point goes into a PID controller. The output is converted to a steering value between -1 and 1.
 
-- **YOLOPv2 modeli ve maske çıkarma fonksiyonları** (`letterbox`, `lane_line_mask`, `driving_area_mask`, `show_seg_result`) [CAIC-AD/YOLOPv2](https://github.com/CAIC-AD/YOLOPv2) projesinden alınıp uyarlandı (MIT lisansı).
-- **Bölge seçimi, hedef nokta, açı ve direksiyon hesabı** bana ait.
+## What is mine and what is not
 
-## Çalıştırma
+- **The YOLOPv2 model and the mask extraction functions** (`letterbox`, `lane_line_mask`, `driving_area_mask`, `show_seg_result`) were taken and adapted from [CAIC-AD/YOLOPv2](https://github.com/CAIC-AD/YOLOPv2) (MIT license).
+- **The region selection and the target point, angle and steering calculations** are mine.
+
+## Running it
 
 ```bash
 pip install torch opencv-python numpy simple-pid
 ```
 
-1. [Model dosyasını](https://github.com/CAIC-AD/YOLOPv2/releases/download/V0.0.1/yolopv2.pt) indir.
-2. `pred.py` içindeki `weights` yolunu değiştir. `source = 0` bilgisayar kamerasını açar, video için dosya yolu yaz.
-3. `python pred.py` çalıştır. Çıkmak için `q`.
+1. Download the [model file](https://github.com/CAIC-AD/YOLOPv2/releases/download/V0.0.1/yolopv2.pt).
+2. Change the `weights` path in `pred.py`. `source = 0` opens the computer's camera; for a video, enter the file path.
+3. Run `python pred.py`. Press `q` to quit.
 
-## Bilinen sorunlar
+## Known issues
 
-- PID nesnesi her karede yeniden oluşturuluyor. Bu yüzden integral ve türev terimleri önceki kareleri hatırlamıyor.
-- Direksiyon değeri hesaplanıyor ama araca gönderilmiyor.
-- Şerit bölgeleri sabit, kamera konumu değişirse yeniden ayarlanmalı.
-- Doğruluk ve hız ölçümü henüz yapılmadı.
+- The PID object is recreated on every frame, so its integral and derivative terms do not remember previous frames.
+- The steering value is calculated but not sent to the vehicle.
+- The lane regions are fixed and must be adjusted again if the camera position changes.
+- Accuracy and speed have not been measured yet.
