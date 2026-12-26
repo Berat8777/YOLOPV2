@@ -1,0 +1,5 @@
+# YOLOPv2 is a TorchScript file, PyTorch 2.16 and later cannot open it.
+torch>=2.5,<2.16
+opencv-python>=4.8
+numpy
+simple-pid>=2.0

@@ -2,6 +2,8 @@
 
 🇹🇷 [Türkçe oku](README.tr.md)
 
+[![CI](https://github.com/Berat8777/YOLOPV2/actions/workflows/ci.yml/badge.svg)](https://github.com/Berat8777/YOLOPV2/actions/workflows/ci.yml)
+
 A Python script that finds the lanes in a camera image and calculates the steering angle needed to keep the vehicle centered in its lane. I wrote it in February 2024 for the **TEKNOFEST Robotaxi 2024** competition, where our team placed second in Türkiye.
 
 ## How it works
@@ -14,22 +16,26 @@ A Python script that finds the lanes in a camera image and calculates the steeri
 
 ## What is mine and what is not
 
-- **The YOLOPv2 model and the mask extraction functions** (`letterbox`, `lane_line_mask`, `driving_area_mask`, `show_seg_result`) were taken and adapted from [CAIC-AD/YOLOPv2](https://github.com/CAIC-AD/YOLOPv2) (MIT license).
-- **The region selection and the target point, angle and steering calculations** are mine.
+- **The YOLOPv2 model and the mask extraction functions** (`letterbox`, `lane_line_mask`, `show_seg_result` in `pred.py`) were taken and adapted from [CAIC-AD/YOLOPv2](https://github.com/CAIC-AD/YOLOPv2) (MIT license).
+- **The region selection and the target point, angle and steering calculations** in `lane.py` are mine.
 
 ## Running it
 
+Download the [model file](https://github.com/CAIC-AD/YOLOPv2/releases/download/V0.0.1/yolopv2.pt) into this folder, then:
+
 ```bash
-pip install torch opencv-python numpy simple-pid
+pip install -r requirements.txt
+
+python pred.py                      # computer's camera
+python pred.py --source road.mp4    # a video
+python pred.py --source road.mp4 --output result.mp4 --no-window
 ```
 
-1. Download the [model file](https://github.com/CAIC-AD/YOLOPv2/releases/download/V0.0.1/yolopv2.pt).
-2. Change the `weights` path in `pred.py`. `source = 0` opens the computer's camera; for a video, enter the file path.
-3. Run `python pred.py`. Press `q` to quit.
+Press `q` to quit. `python pred.py --help` lists every option. When no lane is visible, no steering value is produced.
 
 ## Known issues
 
-- The PID object is recreated on every frame, so its integral and derivative terms do not remember previous frames.
+- Only the proportional term of the PID controller is on by default (`--pid 1.8 0 0`). The integral and derivative gains have to be tuned on the vehicle or in simulation.
 - The steering value is calculated but not sent to the vehicle.
 - The lane regions are fixed and must be adjusted again if the camera position changes.
 - Accuracy and speed have not been measured yet.
